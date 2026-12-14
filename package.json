@@ -27,7 +27,7 @@
     "test:e2e": "playwright test"
   },
   "engines": {
-    "node": ">=22.x"
+    "node": "24.x"
   },
   "dependencies": {
     "@schafevormfenster/data-text-mapper": "^0.2.2",
