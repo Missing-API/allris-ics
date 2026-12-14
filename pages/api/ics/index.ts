@@ -9,6 +9,7 @@ import { getEventsFromHtmlOverview, OverviewEvent } from "../../../src/allrisCli
 import { closeBrowserClient } from "../../../src/clients/browserClient";
 import { mapIncomingEventToIcsEvent } from "../../../src/allrisClient/mapIncomingEventToIcsEvent";
 import { getLocationForOverviewEvent } from "../../../src/allrisClient/getLocationForOverviewEvent";
+import { addTimezoneToLocalDates } from "../../../src/allrisClient/addTimezoneToLocalDates";
 import { getNameFromUrl } from "../../../src/allrisClient/getLocationContextFromUrl";
 import { IcsEvent } from "../../../src/types/icsEvent";
 import { htmlToData } from "@schafevormfenster/data-text-mapper/src/htmlToData";
@@ -293,7 +294,7 @@ export default async function handler(
     
     // Post-process ICS to add Timezone info
     // 1. Add X-WR-TIMEZONE to calendar properties
-    // 2. Add TZID to DTSTART and DTEND
+    // 2. Add TZID to local DTSTART and DTEND values
     let icsString = icsBody.value;
     
     if (icsString) {
@@ -322,11 +323,8 @@ export default async function handler(
         );
       }
       
-      // Add TZID to events
-      // Replace DTSTART: with DTSTART;TZID=Europe/Berlin:
-      icsString = icsString.replace(/DTSTART:/g, 'DTSTART;TZID=Europe/Berlin:');
-      // Replace DTEND: with DTEND;TZID=Europe/Berlin:
-      icsString = icsString.replace(/DTEND:/g, 'DTEND;TZID=Europe/Berlin:');
+      // Mark local event times as Berlin time, UTC times stay as they are
+      icsString = addTimezoneToLocalDates(icsString);
     }
 
     // Serve calendar inline (not as attachment download).
