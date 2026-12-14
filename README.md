@@ -63,6 +63,16 @@ yarn build
 yarn test
 ```
 
+## Identification and access
+
+All requests to council information systems use one honest user agent, defined in `src/clients/requestIdentity.ts`:
+
+```
+SchafeVormFenster-Sitzungskalender/1.0 (+https://schafe-vorm-fenster.de)
+```
+
+The service does not imitate a browser. If detail pages answer with a Cloudflare challenge, it stops after the first one and serves the data of the feed without agendas. Details return automatically once the operator allows access.
+
 ## Configuration
 
 Set environment variables for caching:

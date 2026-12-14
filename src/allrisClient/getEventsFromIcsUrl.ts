@@ -2,6 +2,7 @@ import axios from "axios";
 import http from "node:http";
 import https from "node:https";
 import ical from "node-ical";
+import { USER_AGENT } from "../clients/requestIdentity";
 import { trimHtml } from "./cleanHtml";
 import { getUrlFromText } from "./getUrlFromText";
 
@@ -19,7 +20,9 @@ export interface ICal {
 export const getEventsFromIcsUrl = async (icsUrl: string): Promise<ICal> => {
   // query ics feed
   try {
-    const { data } = await axiosClient.get<any>(icsUrl);
+    const { data } = await axiosClient.get<any>(icsUrl, {
+      headers: { "User-Agent": USER_AGENT },
+    });
 
     const icsEvents = ical.sync.parseICS(data);
 

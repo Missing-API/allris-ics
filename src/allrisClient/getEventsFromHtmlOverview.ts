@@ -2,6 +2,7 @@ import axios, { AxiosRequestConfig } from "axios";
 import http from "node:http";
 import https from "node:https";
 import { getBrowserClient } from "../clients/browserClient";
+import { USER_AGENT } from "../clients/requestIdentity";
 import { getLocationForOverviewEvent } from "./getLocationForOverviewEvent";
 const cheerio = require("cheerio");
 
@@ -75,7 +76,7 @@ const getOverviewUid = (
 const getEventsFromClassicHtmlOverview = async (
   url: string
 ): Promise<OverviewEvent[] | null> => {
-  const { hostname, pathname, protocol } = new URL(url);
+  const { hostname, pathname } = new URL(url);
   if (!hostname.endsWith("sitzung-online.de") || !pathname.endsWith("si010_e.asp")) {
     return null;
   }
@@ -86,8 +87,7 @@ const getEventsFromClassicHtmlOverview = async (
     headers: {
       Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
       "Accept-Language": "de-DE,de;q=0.9,en-US;q=0.8,en;q=0.7",
-      "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
-      Referer: `${protocol}//${hostname}`,
+      "User-Agent": USER_AGENT,
     },
     responseType: "text",
     responseEncoding: "latin1",
@@ -195,7 +195,7 @@ export const getEventsFromHtmlOverview = async (
   
   try {
     // Create page with resource-saving options for serverless
-    const page = await browser.newPage();
+    const page = await browser.newPage({ userAgent: USER_AGENT });
     
     // Block unnecessary resources to save memory in serverless
     // Only block images and media, keep fonts for proper rendering

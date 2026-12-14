@@ -7,6 +7,7 @@ import {
 import { getHtmlFromUrl } from "../../../src/allrisClient/getHtmlFromUrl";
 import { getEventsFromHtmlOverview, OverviewEvent } from "../../../src/allrisClient/getEventsFromHtmlOverview";
 import { closeBrowserClient } from "../../../src/clients/browserClient";
+import { isBlockedByChallenge } from "../../../src/clients/requestIdentity";
 import { mapIncomingEventToIcsEvent } from "../../../src/allrisClient/mapIncomingEventToIcsEvent";
 import { getLocationForOverviewEvent } from "../../../src/allrisClient/getLocationForOverviewEvent";
 import { addTimezoneToLocalDates } from "../../../src/allrisClient/addTimezoneToLocalDates";
@@ -123,22 +124,19 @@ export default async function handler(
     const htmlContents = new Map<string, any>();
     const eventsToFetch = events.filter((event: any) => event?.url?.includes("SILFDNR"));
     
-    // Extract referer URL from either htmloverviewurl or feedurl
-    let refererUrl: string | undefined;
-    if (htmloverviewurl) {
-      try {
-        const urlObj = new URL(htmloverviewurl as string);
-        refererUrl = `${urlObj.protocol}//${urlObj.hostname}${urlObj.pathname}`;
-      } catch (e) {
-        refererUrl = undefined;
-      }
-    }
-    
     for (const event of eventsToFetch) {
       try {
-        const htmlResult = await getHtmlFromUrl(event.url, refererUrl);
+        const htmlResult = await getHtmlFromUrl(event.url);
         htmlContents.set(event.uid, htmlResult);
       } catch (error) {
+        // Respect the operator's block: skip the remaining detail pages of this
+        // feed and fall back to the data of the feed itself.
+        if (isBlockedByChallenge(error)) {
+          console.warn(
+            `Detail pages are protected by a Cloudflare challenge, skipping all details: ${event.url}`
+          );
+          break;
+        }
         console.error(`Failed to fetch ${event.url}:`, error);
         htmlContents.set(event.uid, null);
       }
